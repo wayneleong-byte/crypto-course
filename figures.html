@@ -1,0 +1,667 @@
+<!doctype html>
+<html lang="zh-Hant" data-mode="neon" data-lang="zh-Hant">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>人物與物品 · 五款彩色立體繪法 — 密碼學（Blueprint）</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet" />
+<style>
+:root{
+  --bg:#0e2f52; --surface:#123a63; --overlay:#16456f; --deep:#0a2440; --scrim:rgba(4,20,38,.8);
+  --ink:#eaf4ff; --muted:#9fc0dd; --line:#3f6f9f; --light:#bfe6ff;
+  --cyan:#7fd4ff; --amber:#ffc24b; --mint:#6bffc9; --red:#ff5d5d; --violet:#b79ce6; --rose:#ff7aa8; --teal:#2fd4b5; --orange:#ff9a5c;
+  --ok:#6bffc9; --warn:#ffc24b; --bad:#ff5d5d; --info:#7fd4ff;
+  --font-d:"Oswald","PingFang TC","Microsoft JhengHei","Noto Sans TC",system-ui,sans-serif;
+  --font-m:"IBM Plex Mono","PingFang TC","Microsoft JhengHei","Noto Sans TC",ui-monospace,Menlo,monospace;
+  --bw:1px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--font-m);font-size:15px;line-height:1.55;min-height:100vh;overflow-x:hidden}
+button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
+::selection{background:var(--cyan);color:var(--deep)}
+*{scrollbar-width:thin;scrollbar-color:var(--cyan) var(--surface)}
+*::-webkit-scrollbar{width:11px;height:11px}
+*::-webkit-scrollbar-track{background:var(--surface);border-left:var(--bw) solid var(--line)}
+*::-webkit-scrollbar-thumb{background:var(--cyan);border:3px solid var(--surface)}
+*::-webkit-scrollbar-thumb:hover{background:var(--amber)}
+.bg{position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);
+  background-size:28px 28px;opacity:.13}
+.bg::after{content:"";position:absolute;inset:0;background:radial-gradient(120% 70% at 50% 0%,rgba(127,212,255,.10),transparent 60%)}
+header{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:14px;flex-wrap:wrap;
+  padding:10px 18px;background:var(--overlay);border-bottom:var(--bw) solid var(--line);box-shadow:0 1px 0 rgba(191,230,255,.12),0 10px 24px -18px #000}
+.brand{display:flex;align-items:center;gap:10px;font-family:var(--font-d);font-size:19px;letter-spacing:.08em;white-space:nowrap}
+.brand svg{width:26px;height:26px}
+.brand em{font-style:normal;color:var(--cyan);text-shadow:0 0 14px rgba(127,212,255,.55)}
+.modes{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
+.mode-btn{display:flex;align-items:center;gap:8px;padding:7px 12px;border:var(--bw) solid var(--line);background:var(--surface);
+  font-size:12px;letter-spacing:.04em;white-space:nowrap;transition:transform .15s,box-shadow .15s,background .2s}
+.mode-btn svg{width:16px;height:16px;flex:none}
+.mode-btn:hover{transform:translate(-1px,-1px);box-shadow:2px 2px 0 var(--deep)}
+.mode-btn[aria-pressed="true"]{background:var(--cyan);color:var(--deep);font-weight:600;box-shadow:2px 2px 0 var(--deep)}
+.langs{display:flex;border:var(--bw) solid var(--line)}
+.langs button{padding:7px 9px;font-size:12px;background:var(--surface)}
+.langs button[aria-pressed="true"]{background:var(--amber);color:var(--deep);font-weight:600}
+main{max-width:1320px;margin:0 auto;padding:22px 18px 70px}
+.head{margin-bottom:14px}
+.head .kick{font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:var(--amber)}
+.head h1{font-family:var(--font-d);font-size:clamp(26px,4vw,40px);line-height:1.1;margin:8px 0 8px}
+.head p{color:var(--muted);max-width:900px;font-size:14px}
+.layout{display:grid;grid-template-columns:1fr 272px;gap:16px;align-items:start}
+@media(max-width:980px){.layout{grid-template-columns:1fr}}
+.stagecol{min-width:0}
+.legend{display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin-bottom:10px;font-size:11px;color:var(--muted)}
+.legend .li{display:flex;align-items:center;gap:6px}
+.legend svg{width:20px;height:16px}
+.stage{position:relative;border:var(--bw) solid var(--line);background:var(--surface);box-shadow:0 0 0 1px rgba(10,36,64,.6),0 18px 40px -28px #000;overflow:hidden;scroll-margin-top:120px}
+.stage .tb{position:absolute;top:10px;left:12px;z-index:3;font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);
+  background:var(--overlay);border:var(--bw) solid var(--line);padding:3px 9px}
+.stage .tb2{position:absolute;top:10px;right:12px;z-index:3;font-size:10px;letter-spacing:.14em;color:var(--cyan);
+  background:var(--overlay);border:var(--bw) solid var(--line);padding:3px 9px}
+.stage svg{display:block;width:100%;height:auto;cursor:grab;touch-action:pan-y}
+.stage svg.panning{cursor:grabbing}
+.flowbar{display:flex;gap:10px;align-items:center;margin-top:12px;flex-wrap:wrap}
+.flowbar .cap{flex:1;min-width:240px;border:var(--bw) solid var(--line);border-left:4px solid var(--amber);background:var(--overlay);padding:10px 14px;font-size:13px}
+.flowbar .cap b{color:var(--amber);font-family:var(--font-d);letter-spacing:.04em;margin-right:8px}
+.fbtn{width:40px;height:40px;border:var(--bw) solid var(--line);background:var(--surface);display:flex;align-items:center;justify-content:center;transition:transform .15s,box-shadow .15s}
+.fbtn svg{width:16px;height:16px}
+.fbtn:hover{transform:translate(-1px,-1px);box-shadow:2px 2px 0 var(--deep)}
+.fbtn.primary{background:var(--mint);color:var(--deep)}
+.fdots{display:flex;gap:6px}
+.fdots i{width:9px;height:9px;border-radius:50%;background:var(--line);transition:background .3s,transform .3s}
+.fdots i.on{background:var(--amber);transform:scale(1.3)}
+.panel{border:var(--bw) solid var(--line);background:var(--overlay);padding:14px;position:sticky;top:70px}
+@media(max-width:980px){.panel{position:static}}
+.panel h2{font-family:var(--font-d);font-size:15px;letter-spacing:.06em;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.panel h2 svg{width:15px;height:15px}
+.ctl{margin-bottom:11px}
+.ctl label{display:flex;justify-content:space-between;align-items:center;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:5px}
+.ctl label output{color:var(--cyan);font-weight:600}
+.ctl input[type=range]{width:100%;appearance:none;height:4px;background:var(--line);outline:none}
+.ctl input[type=range]::-webkit-slider-thumb{appearance:none;width:15px;height:15px;background:var(--cyan);border:2px solid var(--deep);cursor:grab;box-shadow:0 0 0 1px var(--cyan)}
+.ctl input[type=range]::-moz-range-thumb{width:13px;height:13px;background:var(--cyan);border:2px solid var(--deep);border-radius:0;cursor:grab}
+.ctl input[type=range]:hover::-webkit-slider-thumb{background:var(--amber)}
+.tgl{display:flex;justify-content:space-between;align-items:center;font-size:12px;padding:6px 0;border-bottom:1px dashed var(--line)}
+.tgl button{width:40px;height:20px;border:var(--bw) solid var(--line);background:var(--surface);position:relative;transition:background .2s}
+.tgl button::after{content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;background:var(--muted);transition:left .2s,background .2s}
+.tgl button[aria-pressed="true"]{background:var(--deep)}
+.tgl button[aria-pressed="true"]::after{left:22px;background:var(--mint)}
+.pbtns{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.pbtns button{flex:1;min-width:70px;padding:9px 8px;border:var(--bw) solid var(--line);background:var(--surface);font-size:12px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:6px;transition:transform .15s,box-shadow .15s}
+.pbtns button svg{width:14px;height:14px}
+.pbtns button:hover{transform:translate(-1px,-1px);box-shadow:2px 2px 0 var(--deep)}
+.pbtns button.primary{background:var(--amber);color:var(--deep)}
+.shelf{margin-top:18px;border:var(--bw) solid var(--line);background:var(--surface);padding:16px;scroll-margin-top:120px}
+.shelf h2{font-family:var(--font-d);font-size:17px;letter-spacing:.05em;margin-bottom:4px;display:flex;gap:9px;align-items:center}
+.shelf h2 svg{width:17px;height:17px}
+.shelf .sub{color:var(--muted);font-size:12px;margin-bottom:12px}
+.shelf svg{display:block;width:100%;height:auto}
+.notes{margin-top:18px;border:var(--bw) solid var(--line);border-left:4px solid var(--cyan);background:var(--overlay);padding:14px 16px;font-size:13px;color:var(--muted)}
+.notes b{color:var(--ink)}
+.pop{position:fixed;z-index:80;max-width:260px;background:var(--overlay);border:var(--bw) solid var(--cyan);box-shadow:4px 4px 0 var(--deep);padding:10px 12px;font-size:12px;pointer-events:none;opacity:0;transition:opacity .15s}
+.pop.show{opacity:1}
+.pop b{display:block;font-family:var(--font-d);font-size:14px;color:var(--cyan);margin-bottom:3px}
+.pop span{color:var(--muted)}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(16px);z-index:90;background:var(--ink);color:var(--deep);
+  font-size:12px;font-weight:600;padding:10px 18px;border:var(--bw) solid var(--deep);box-shadow:3px 3px 0 var(--deep);opacity:0;pointer-events:none;transition:opacity .3s,transform .3s}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+@media(max-width:700px){header{padding:8px 12px;gap:8px}.modes{margin-left:0;order:3;width:100%;flex-wrap:nowrap;overflow-x:auto}.langs{margin-left:auto}main{padding:16px 12px 60px}}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<div class="bg"></div>
+<svg id="gdefs" width="0" height="0" style="position:absolute" aria-hidden="true"></svg>
+<header>
+  <div class="brand">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M10.2 14.2V10.4A5.8 5.8 0 0 1 21.8 10.4V14.2" fill="none" stroke="var(--cyan)" stroke-width="2.6" stroke-linecap="round"/><rect x="5.4" y="13.6" width="21.2" height="15.4" rx="2" fill="var(--amber)" stroke="var(--deep)" stroke-width="2"/><circle cx="16" cy="19.8" r="2.2" fill="var(--deep)"/><path d="M16 21.2V24.6" stroke="var(--deep)" stroke-width="2.2" stroke-linecap="round"/></svg>
+    <span><em>密碼學</em></span>
+  </div>
+  <div class="modes" id="modes" role="group" aria-label="drawing mode"></div>
+  <div class="langs" id="langs" role="group" aria-label="language"></div>
+</header>
+<main>
+  <div class="head">
+    <div class="kick" data-t="kick"></div>
+    <h1 data-t="title"></h1>
+    <p data-t="lede"></p>
+  </div>
+  <div class="layout">
+    <div class="stagecol">
+      <div class="legend" id="legend"></div>
+      <div class="stage">
+        <span class="tb" data-t="fig"></span>
+        <span class="tb2" id="modeTag"></span>
+        <svg id="scene" viewBox="0 0 1000 600" role="img" aria-label="isometric city scene"></svg>
+      </div>
+      <div class="flowbar">
+        <button class="fbtn" id="fPrev" aria-label="previous"><svg viewBox="0 0 16 16"><path d="M10 3 L5 8 L10 13" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
+        <button class="fbtn primary" id="fPlay" aria-label="play pause"><svg viewBox="0 0 16 16" id="fPlayIcon"><path d="M5 3 L12 8 L5 13 Z" fill="currentColor"/></svg></button>
+        <button class="fbtn" id="fNext" aria-label="next"><svg viewBox="0 0 16 16"><path d="M6 3 L11 8 L6 13" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
+        <div class="cap" id="fCap"></div>
+        <div class="fdots" id="fDots"></div>
+      </div>
+    </div>
+    <aside class="panel">
+      <h2><svg viewBox="0 0 16 16"><path d="M2 5h12M2 11h12" stroke="var(--cyan)" stroke-width="1.6"/><circle cx="6" cy="5" r="2.4" fill="var(--overlay)" stroke="var(--amber)" stroke-width="1.6"/><circle cx="11" cy="11" r="2.4" fill="var(--overlay)" stroke="var(--amber)" stroke-width="1.6"/></svg><span data-t="controls"></span></h2>
+      <div class="ctl"><label><span data-t="cLight"></span><output id="oLight"></output></label><input type="range" id="cLight" min="0" max="360" step="5" value="35"></div>
+      <div class="ctl"><label><span data-t="cSat"></span><output id="oSat"></output></label><input type="range" id="cSat" min="0.4" max="1.6" step="0.05" value="1.1"></div>
+      <div class="ctl"><label><span data-t="cStroke"></span><output id="oStroke"></output></label><input type="range" id="cStroke" min="0" max="3" step="0.1" value="1.4"></div>
+      <div class="ctl"><label><span data-t="cShadow"></span><output id="oShadow"></output></label><input type="range" id="cShadow" min="0" max="1" step="0.05" value="0.6"></div>
+      <div class="ctl"><label><span data-t="cZoom"></span><output id="oZoom"></output></label><input type="range" id="cZoom" min="0.7" max="1.6" step="0.05" value="1"></div>
+      <div class="ctl"><label><span data-t="cSpeed"></span><output id="oSpeed"></output></label><input type="range" id="cSpeed" min="0.3" max="3" step="0.1" value="1"></div>
+      <div class="tgl"><span data-t="cGrid"></span><button id="cGrid" aria-pressed="true"></button></div>
+      <div class="tgl"><span data-t="cLabels"></span><button id="cLabels" aria-pressed="true"></button></div>
+      <div class="tgl"><span data-t="cJason"></span><button id="cJason" aria-pressed="true"></button></div>
+      <div class="pbtns">
+        <button id="reset"><svg viewBox="0 0 16 16"><path d="M13 8a5 5 0 1 1-1.6-3.7M13 2v3h-3" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span data-t="reset"></span></button>
+        <button id="rand"><svg viewBox="0 0 16 16"><path d="M2 5h3l6 6h3M13 11l-2-2M13 11l-2 2M2 11h3l2-2M11 5h2M13 5l-2-2M13 5l-2 2" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span data-t="rand"></span></button>
+        <button id="export" class="primary"><svg viewBox="0 0 16 16"><path d="M8 2v8M5 7l3 3 3-3M3 13h10" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span data-t="export"></span></button>
+      </div>
+    </aside>
+  </div>
+
+  <section class="shelf">
+    <h2><svg viewBox="0 0 18 18"><circle cx="9" cy="6" r="3.4" fill="none" stroke="var(--cyan)" stroke-width="1.6"/><path d="M3 16c0-3.4 2.7-5.4 6-5.4s6 2 6 5.4" fill="none" stroke="var(--cyan)" stroke-width="1.6"/></svg><span data-t="castTitle"></span></h2>
+    <div class="sub" data-t="castSub"></div>
+    <svg id="castShelf" viewBox="0 0 1000 260"></svg>
+  </section>
+
+  <section class="shelf">
+    <h2><svg viewBox="0 0 18 18"><path d="M3 6l6-3 6 3-6 3-6-3zM3 6v6l6 3V9M15 6v6l-6 3" fill="none" stroke="var(--amber)" stroke-width="1.5"/></svg><span data-t="propTitle"></span></h2>
+    <div class="sub" data-t="propSub"></div>
+    <svg id="propShelf" viewBox="0 0 1000 250"></svg>
+  </section>
+
+  <div class="notes" id="notes"></div>
+</main>
+<div class="pop" id="pop"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ================= palette & cast (colorful) ================= */
+const BP={bg:"#0e2f52",surface:"#123a63",overlay:"#16456f",deep:"#0a2440",ink:"#eaf4ff",muted:"#9fc0dd",line:"#3f6f9f",light:"#bfe6ff",cyan:"#7fd4ff",amber:"#ffc24b",mint:"#6bffc9",red:"#ff5d5d"};
+const CAST={
+ nicole:{name:"Nicole",shirt:"#2A9D8F",skin:"#F1C6A0",hair:"#5B3A29",style:"ponytail",gear:"phone",pose:"type",role:"roleSend"},
+ barry:{name:"Barry",shirt:"#E8834D",skin:"#C98E62",hair:"#2F2A26",style:"short",gear:null,pose:"rest",role:"roleRecv"},
+ bonnie:{name:"Bonnie",shirt:"#7C63D0",skin:"#EAC3A0",hair:"#2E2A3A",style:"bob",gear:"headphones",pose:"rest",role:"roleEve"},
+ jason:{name:"Jason",shirt:"#C0392B",skin:"#E0B48C",hair:"#23262E",style:"hood",gear:null,pose:"up",role:"roleAtk"}
+};
+const MODES=[
+ {id:"painted",name:{"zh-Hant":"等距彩繪","zh-Hans":"等距彩绘",en:"Iso Painted",pt:"Iso Pintado"},
+  note:{"zh-Hant":"最貼近原站：飽和三角受光面＋墨線輪廓＋菱形地網，角色與物件各自鮮明配色。","zh-Hans":"最贴近原站：饱和三角受光面＋墨线轮廓＋菱形地网，角色与物件各自鲜明配色。",en:"Closest to the source: saturated three-face lighting, ink outlines, diamond ground grid; every figure and prop in its own vivid colour.",pt:"Mais próximo da fonte: luz em três faces saturadas, contornos de tinta, grade losango; cada figura e objeto em cor vívida."}},
+ {id:"soft",name:{"zh-Hant":"等距軟光","zh-Hans":"等距软光",en:"Iso Soft-light",pt:"Iso Luz Suave"},
+  note:{"zh-Hant":"漸層受光＋柔影＋球面高光，像柔和攝影棚燈下的立體模型。","zh-Hans":"渐层受光＋柔影＋球面高光，像柔和摄影棚灯下的立体模型。",en:"Gradient lighting, soft shadows and spherical highlights — volumetric models under soft studio light.",pt:"Luz em gradiente, sombras suaves e brilhos esféricos — modelos volumétricos sob luz de estúdio."}},
+ {id:"toy",name:{"zh-Hant":"等距膠玩","zh-Hans":"等距胶玩",en:"Iso Toy",pt:"Iso Brinquedo"},
+  note:{"zh-Hant":"圓潤加厚體塊、啞光 clay 質感與硬投影，像一盒彩色積木玩具。","zh-Hans":"圆润加厚体块、哑光 clay 质感与硬投影，像一盒彩色积木玩具。",en:"Chunky rounded volumes, matte clay finish and hard cast shadows — a box of coloured building toys.",pt:"Volumes arredondados, acabamento clay fosco e sombras duras — uma caixa de brinquedos coloridos."}},
+ {id:"neon",name:{"zh-Hant":"等距霓虹","zh-Hans":"等距霓虹",en:"Iso Neon",pt:"Iso Néon"},
+  note:{"zh-Hant":"暗色體塊＋自發光輪邊與暈光，LED、封包與信標發亮，夜間城市氛圍。","zh-Hans":"暗色体块＋自发光轮边与晕光，LED、封包与信标发亮，夜间城市氛围。",en:"Dark volumes with emissive rims and bloom; LEDs, packets and beacons glow — a night-city mood.",pt:"Volumes escuros com bordas emissivas e bloom; LEDs, pacotes e balizas brilham — clima de cidade noturna."}},
+ {id:"paper",name:{"zh-Hant":"等距紙雕","zh-Hans":"等距纸雕",en:"Iso Papercut",pt:"Iso Papel"},
+  note:{"zh-Hant":"多層紙片堆疊：硬偏移層影＋粗墨邊，像彩色紙雕立體書。","zh-Hans":"多层纸片堆叠：硬偏移层影＋粗墨边，像彩色纸雕立体书。",en:"Layered paper stacks: hard offset layer shadows and bold ink edges — a coloured pop-up book.",pt:"Pilhas de papel em camadas: sombras duras deslocadas e bordas de tinta — um livro pop-up colorido."}}
+];
+const LANGS=[{id:"zh-Hant",l:"繁"},{id:"zh-Hans",l:"简"},{id:"en",l:"EN"},{id:"pt",l:"PT"}];
+const I18N={
+ kick:{"zh-Hant":"BLUEPRINT · 彩色立體人物與物品","zh-Hans":"BLUEPRINT · 彩色立体人物与物品",en:"BLUEPRINT · COLOURFUL VOLUMETRIC FIGURES & PROPS",pt:"BLUEPRINT · FIGURAS E OBJETOS VOLUMÉTRICOS COLORIDOS"},
+ title:{"zh-Hant":"五款彩色立體繪法，同一組角色與物件","zh-Hans":"五款彩色立体绘法，同一组角色与物件",en:"Five colourful volumetric treatments, one cast & prop set",pt:"Cinco tratamentos volumétricos coloridos, um elenco e objetos"},
+ lede:{"zh-Hant":"真等距三面受光體積：人物有底座、髮型、裝備、姿勢與投影；物件多彩且具量感。下方流程列導覽訊息旅程，懸停任何角色／物件可見解說；右側控制列即時調整光照、飽和、線寬、陰影、縮放與速度。","zh-Hans":"真等距三面受光体积：人物有底座、发型、装备、姿势与投影；物件多彩且具量感。下方流程列导览讯息旅程，悬停任何角色／物件可见解说；右侧控制列即时调整光照、饱和、线宽、阴影、缩放与速度。",en:"True isometric three-face lit volumes: figures with bases, hair, gear, poses and cast shadows; props colourful and solid. The flow bar narrates the message journey; hover any figure or prop for an explanation; the control rail adjusts light, saturation, stroke, shadow, zoom and speed live.",pt:"Volumes isométricos reais com luz em três faces: figuras com base, cabelo, equipamento, poses e sombras; objetos coloridos e sólidos. A barra de fluxo narra a jornada da mensagem; passe o cursor sobre figuras/objetos para explicação; o painel ajusta luz, saturação, traço, sombra, zoom e velocidade."},
+ fig:{"zh-Hant":"圖 01 — 城市於四石之上","zh-Hans":"图 01 — 城市于四石之上",en:"FIG. 01 — THE CITY ON FOUR STONES",pt:"FIG. 01 — A CIDADE SOBRE QUATRO PEDRAS"},
+ controls:{"zh-Hant":"控制列","zh-Hans":"控制列",en:"Controls",pt:"Controles"},
+ cLight:{"zh-Hant":"光照方向","zh-Hans":"光照方向",en:"Light dir",pt:"Luz"},
+ cSat:{"zh-Hant":"飽和度","zh-Hans":"饱和度",en:"Saturation",pt:"Saturação"},
+ cStroke:{"zh-Hant":"墨線寬","zh-Hans":"墨线宽",en:"Ink stroke",pt:"Traço"},
+ cShadow:{"zh-Hant":"投影強度","zh-Hans":"投影强度",en:"Shadow",pt:"Sombra"},
+ cZoom:{"zh-Hant":"縮放","zh-Hans":"缩放",en:"Zoom",pt:"Zoom"},
+ cSpeed:{"zh-Hant":"流程速度","zh-Hans":"流程速度",en:"Flow speed",pt:"Velocidade"},
+ cGrid:{"zh-Hant":"菱形地網","zh-Hans":"菱形地网",en:"Ground grid",pt:"Grade"},
+ cLabels:{"zh-Hant":"名稱牌","zh-Hans":"名称牌",en:"Name plates",pt:"Placas"},
+ cJason:{"zh-Hant":"顯示 Jason","zh-Hans":"显示 Jason",en:"Show Jason",pt:"Mostrar Jason"},
+ reset:{"zh-Hant":"重設","zh-Hans":"重设",en:"Reset",pt:"Reiniciar"},
+ rand:{"zh-Hant":"隨機","zh-Hans":"随机",en:"Random",pt:"Aleatório"},
+ export:{"zh-Hant":"匯出 SVG","zh-Hans":"汇出 SVG",en:"Export SVG",pt:"Exportar SVG"},
+ castTitle:{"zh-Hant":"角色陣容","zh-Hans":"角色阵容",en:"The Cast",pt:"O Elenco"},
+ castSub:{"zh-Hant":"Nicole・Barry・Bonnie・Jason — 立體底座、髮型、裝備、姿勢、投影，各自鮮明配色。","zh-Hans":"Nicole・Barry・Bonnie・Jason — 立体底座、发型、装备、姿势、投影，各自鲜明配色。",en:"Nicole · Barry · Bonnie · Jason — volumetric bases, hair, gear, poses, shadows; each in a distinct vivid colour.",pt:"Nicole · Barry · Bonnie · Jason — bases volumétricas, cabelo, equipamento, poses, sombras; cada um em cor vívida."},
+ propTitle:{"zh-Hant":"物件庫","zh-Hans":"物件库",en:"Prop Library",pt:"Biblioteca de Objetos"},
+ propSub:{"zh-Hant":"金鎖・紅蠟信封・深藍伺服器・鋼塔・石銀行・金鑰匙・彩顏料罐・雲。","zh-Hans":"金锁・红蜡信封・深蓝伺服器・钢塔・石银行・金钥匙・彩颜料罐・云。",en:"Gold lock · wax-sealed envelope · navy server · steel tower · stone bank · gold key · coloured paint pots · cloud.",pt:"Cadeado dourado · envelope selado · servidor navy · torre de aço · banco de pedra · chave dourada · potes coloridos · nuvem."},
+ roleSend:{"zh-Hant":"發送者","zh-Hans":"发送者",en:"sender",pt:"remetente"},
+ roleRecv:{"zh-Hant":"接收者","zh-Hans":"接收者",en:"receiver",pt:"destinatário"},
+ roleEve:{"zh-Hant":"監聽者","zh-Hans":"监听者",en:"eavesdropper",pt:"escuta"},
+ roleAtk:{"zh-Hant":"主動攻擊者","zh-Hans":"主动攻击者",en:"active attacker",pt:"atacante ativo"},
+ lgLetter:{"zh-Hant":"明文","zh-Hans":"明文",en:"plaintext",pt:"texto"},
+ lgSealed:{"zh-Hant":"密封","zh-Hans":"密封",en:"sealed",pt:"selado"},
+ lgMix:{"zh-Hant":"混合","zh-Hans":"混合",en:"mix",pt:"mistura"},
+ lgKey:{"zh-Hant":"密鑰","zh-Hans":"密钥",en:"key",pt:"chave"},
+ pLock:{"zh-Hant":"掛鎖","zh-Hans":"挂锁",en:"Padlock",pt:"Cadeado"},
+ pEnv:{"zh-Hant":"密封信封","zh-Hans":"密封信封",en:"Sealed envelope",pt:"Envelope selado"},
+ pServer:{"zh-Hant":"伺服器","zh-Hans":"伺服器",en:"Server",pt:"Servidor"},
+ pTower:{"zh-Hant":"訊號塔","zh-Hans":"讯号塔",en:"Cell tower",pt:"Torre"},
+ pBank:{"zh-Hant":"銀行","zh-Hans":"银行",en:"Bank",pt:"Banco"},
+ pKey:{"zh-Hant":"鑰匙","zh-Hans":"钥匙",en:"Key",pt:"Chave"},
+ pPot:{"zh-Hant":"顏料罐","zh-Hans":"颜料罐",en:"Paint pot",pt:"Pote"},
+ pCloud:{"zh-Hant":"雲端","zh-Hans":"云端",en:"Cloud",pt:"Nuvem"},
+ nCarrier:{"zh-Hant":"電訊商","zh-Hans":"电讯商",en:"Carrier",pt:"Operadora"},
+ exported:{"zh-Hant":"已匯出目前場景 SVG","zh-Hans":"已汇出目前场景 SVG",en:"Current scene exported as SVG",pt:"Cena exportada como SVG"},
+ resetDone:{"zh-Hant":"已重設控制列","zh-Hans":"已重设控制列",en:"Controls reset",pt:"Controles reiniciados"},
+ randDone:{"zh-Hant":"已隨機光照與飽和","zh-Hans":"已随机光照与饱和",en:"Randomised light & saturation",pt:"Luz e saturação aleatórias"},
+ infoNicole:{"zh-Hant":"發送者。把手機上的訊息密封後送出；只有她的私鑰能開回信。","zh-Hans":"发送者。把手机上的讯息密封后送出；只有她的私钥能开回信。",en:"The sender. Seals the message on her phone before it leaves; only her private key opens replies.",pt:"A remetente. Sela a mensagem no telemóvel antes de enviar; só a chave privada dela abre respostas."},
+ infoBarry:{"zh-Hant":"接收者（銀行端）。持有私鑰，能打開密封信並驗證簽章。","zh-Hans":"接收者（银行端）。持有私钥，能打开密封信并验证签章。",en:"The receiver (bank side). Holds the private key that opens sealed letters and verifies signatures.",pt:"O destinatário (lado do banco). Guarda a chave privada que abre cartas seladas e verifica assinaturas."},
+ infoBonnie:{"zh-Hant":"監聽者。坐在同一頻道旁記錄一切，但只拿得到密封外殼與混合色。","zh-Hans":"监听者。坐在同一频道旁记录一切，但只拿得到密封外壳与混合色。",en:"The eavesdropper. Records everything on the channel but only ever gets sealed shells and public mixes.",pt:"A escuta. Registra tudo no canal mas só obtém cascas seladas e misturas públicas."},
+ infoJason:{"zh-Hant":"主動攻擊者。嘗試改寫、偽造或阻斷；簽章與 MAC 會揭穿他。","zh-Hans":"主动攻击者。尝试改写、伪造或阻断；签章与 MAC 会揭穿他。",en:"The active attacker. Tries to rewrite, forge or block; signatures and MACs expose him.",pt:"O atacante ativo. Tenta reescrever, forjar ou bloquear; assinaturas e MACs o expõem."},
+ infoTower:{"zh-Hant":"訊號塔。無線電向四面八方廣播——范围内任何人都聽得見。","zh-Hans":"讯号塔。无线电向四面八方广播——范围内任何人都听得见。",en:"The cell tower. Radio broadcasts in every direction — anyone in range can hear it.",pt:"A torre. O rádio irradia em todas as direções — qualquer um no alcance ouve."},
+ infoCarrier:{"zh-Hant":"電訊商。轉送封包的中繼站；看得見路由，看不見密封內容。","zh-Hans":"电讯商。转送封包的中继站；看得见路由，看不见密封内容。",en:"The carrier. A relay that forwards packets; it sees routing, not sealed content.",pt:"A operadora. Retransmite pacotes; vê o roteamento, não o conteúdo selado."},
+ infoServer:{"zh-Hant":"伺服器／雲端。儲存與轉發；TLS 讓傳輸中的資料保持密封。","zh-Hans":"伺服器／云端。储存与转发；TLS 让传输中的资料保持密封。",en:"Server / cloud. Stores and forwards; TLS keeps data sealed in transit.",pt:"Servidor / nuvem. Armazena e encaminha; o TLS mantém os dados selados em trânsito."},
+ infoBank:{"zh-Hant":"銀行。最終接收者；驗證簽章與憑證後才入帳。","zh-Hans":"银行。最终接收者；验证签章与凭证后才入帐。",en:"The bank. Final receiver; credits only after verifying signatures and certificates.",pt:"O banco. Destinatário final; só credita após verificar assinaturas e certificados."},
+ infoLock:{"zh-Hant":"掛鎖。任何人都能扣上（加密），只有持鑰匙者能開（解密）。","zh-Hans":"挂锁。任何人都能扣上（加密），只有持钥匙者能开（解密）。",en:"Padlock. Anyone can snap it shut (encrypt); only the key holder opens it (decrypt).",pt:"Cadeado. Qualquer um fecha (cifra); só o portador da chave abre (decifra)."},
+ infoEnv:{"zh-Hant":"密封信封。紅蠟封章＝簽章；拆封或改寫都會留下痕跡。","zh-Hans":"密封信封。红蜡封章＝签章；拆封或改写都会留下痕迹。",en:"Sealed envelope. The wax seal is a signature; opening or rewriting leaves traces.",pt:"Envelope selado. O lacre é uma assinatura; abrir ou reescrever deixa marcas."},
+ infoKey:{"zh-Hant":"鑰匙。私鑰從不離開持有者；公鑰可自由散發。","zh-Hans":"钥匙。私钥从不离开持有者；公钥可自由散发。",en:"Key. The private key never leaves its holder; the public key can be handed out freely.",pt:"Chave. A privada nunca sai do titular; a pública pode ser distribuída livremente."},
+ infoPot:{"zh-Hant":"顏料罐。混色比喻密鑰交換：混合容易、分離極難。","zh-Hans":"颜料罐。混色比喻密钥交换：混合容易、分离极难。",en:"Paint pot. The paint-mixing metaphor for key exchange: easy to mix, hard to unmix.",pt:"Pote de tinta. A metáfora de mistura para troca de chaves: fácil misturar, difícil separar."},
+ infoCloud:{"zh-Hant":"雲端。伺服器群與儲存；通道密封，內容仍屬端到端。","zh-Hans":"云端。伺服器群与储存；通道密封，内容仍属端到端。",en:"Cloud. Server racks and storage; the channel is sealed, content stays end-to-end.",pt:"Nuvem. Racks e armazenamento; o canal é selado, o conteúdo permanece ponta a ponta."},
+ flow:[
+  {"zh-Hant":"Nicole 在手機上寫好訊息，用共享密鑰密封——明文從不上線。","zh-Hans":"Nicole 在手机上写好讯息，用共享密钥密封——明文从不上线。",en:"Nicole writes the message on her phone and seals it with the shared key — plaintext never goes on the wire.",pt:"Nicole escreve a mensagem no telemóvel e sela com a chave partilhada — o texto nunca entra na linha."},
+  {"zh-Hant":"密封信經無線電送上訊號塔；電波向四周廣播，Bonnie 也聽得見。","zh-Hans":"密封信经无线电送上讯号塔；电波向四周广播，Bonnie 也听得见。",en:"The sealed letter rides radio to the tower; the waves broadcast everywhere, and Bonnie hears them too.",pt:"A carta selada vai por rádio à torre; as ondas irradiam para todos, e Bonnie também ouve."},
+  {"zh-Hant":"電訊商中繼轉送。它看得見路由與大小，看不見密封內容。","zh-Hans":"电讯商中继转送。它看得见路由与大小，看不见密封内容。",en:"The carrier relays it onward. It sees routing and size, not the sealed content.",pt:"A operadora retransmite. Vê roteamento e tamanho, não o conteúdo selado."},
+  {"zh-Hant":"進入雲端伺服器群；TLS 通道讓每一跳都保持密封與完整。","zh-Hans":"进入云端伺服器群；TLS 通道让每一跳都保持密封与完整。",en:"Into the cloud server racks; the TLS channel keeps every hop sealed and intact.",pt:" Entra nos racks da nuvem; o canal TLS mantém cada salto selado e íntegro."},
+  {"zh-Hant":"抵達銀行。Barry 用私鑰開封並驗證簽章，確認真是 Nicole 所發。","zh-Hans":"抵达银行。Barry 用私钥开封并验证签章，确认真是 Nicole 所发。",en:"Arrival at the bank. Barry opens it with his private key and verifies the signature — truly from Nicole.",pt:"Chegada ao banco. Barry abre com a chave privada e verifica a assinatura — realmente de Nicole."},
+  {"zh-Hant":"Bonnie 全程記錄，卻只拿到密封外殼：沒有密鑰，內容對她仍是亂碼。","zh-Hans":"Bonnie 全程记录，却只拿到密封外壳：没有密钥，内容对她仍是乱码。",en:"Bonnie recorded everything but holds only sealed shells: without the key the content stays ciphertext to her.",pt:"Bonnie gravou tudo mas só tem cascas seladas: sem a chave, o conteúdo continua cifrado para ela."},
+  {"zh-Hant":"Jason 想改寫或偽造；簽章與 MAC 不符，銀行直接拒收。","zh-Hans":"Jason 想改写或伪造；签章与 MAC 不符，银行直接拒收。",en:"Jason tries to rewrite or forge; the signature and MAC mismatch, so the bank rejects it outright.",pt:"Jason tenta reescrever ou forjar; assinatura e MAC não conferem, e o banco rejeita."}
+ ]
+};
+let LANG="zh-Hant", MODE="neon";
+const ctrl={light:35,sat:1.1,stroke:1.4,shadow:0.6,zoom:1,speed:1,grid:true,labels:true,jason:true,panX:0,panY:0};
+let flowStep=0, playing=true, flowTimer=null;
+const $=s=>document.querySelector(s);
+const T=k=>(I18N[k]&&I18N[k][LANG])||(I18N[k]&&I18N[k].en)||k;
+
+/* ================= color utils ================= */
+function h2r(h){h=h.replace("#","");return [parseInt(h.substr(0,2),16),parseInt(h.substr(2,2),16),parseInt(h.substr(4,2),16)];}
+function r2h(r){return "#"+r.map(v=>Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,"0")).join("");}
+function rgb2hsl(r,g,b){r/=255;g/=255;b/=255;const mx=Math.max(r,g,b),mn=Math.min(r,g,b);let h=0,s=0,l=(mx+mn)/2;const d=mx-mn;
+ if(d){s=l>0.5?d/(2-mx-mn):d/(mx+mn);switch(mx){case r:h=(g-b)/d+(g<b?6:0);break;case g:h=(b-r)/d+2;break;default:h=(r-g)/d+4;}h/=6;}return [h,s,l];}
+function hsl2rgb(h,s,l){let r,g,b;if(!s){r=g=b=l;}else{const q=l<0.5?l*(1+s):l+s-l*s,p=2*l-q;const f=t=>{t=(t%1+1)%1;if(t<1/6)return p+(q-p)*6*t;if(t<1/2)return q;if(t<2/3)return p+(q-p)*(2/3-t)*6;return p;};r=f(h+1/3);g=f(h);b=f(h-1/3);}return [r*255,g*255,b*255];}
+function shade(hex,dl){const [h,s,l]=rgb2hsl(...h2r(hex));return r2h(hsl2rgb(h,s,Math.max(0.04,Math.min(0.96,l+dl/100))));}
+function sat(hex,m){let [h,s,l]=rgb2hsl(...h2r(hex));return r2h(hsl2rgb(h,Math.max(0,Math.min(1,s*m)),l));}
+function C(hex){return sat(hex,ctrl.sat);}  /* art colour with saturation applied */
+
+/* ================= gradient defs ================= */
+let DEFS={};
+function lin(key,x1,y1,x2,y2,stops){if(!DEFS[key])DEFS[key]=`<linearGradient id="${key}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}">${stops.map(s=>`<stop offset="${s[0]}" stop-color="${s[1]}"/>`).join("")}</linearGradient>`;return `url(#${key})`;}
+function rad(key,cx,cy,r,fx,fy,stops){if(!DEFS[key])DEFS[key]=`<radialGradient id="${key}" cx="${cx}" cy="${cy}" r="${r}" fx="${fx}" fy="${fy}">${stops.map(s=>`<stop offset="${s[0]}" stop-color="${s[1]}"/>`).join("")}</radialGradient>`;return `url(#${key})`;}
+function flushDefs(){$("#gdefs").innerHTML=Object.values(DEFS).join("")+`<filter id="softsh" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="3"/></filter><filter id="glow" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter><filter id="papersh" x="-40%" y="-40%" width="180%" height="180%"><feDropShadow dx="5" dy="7" stdDeviation="0" flood-color="${BP.deep}" flood-opacity="0.85"/></filter>`;}
+
+/* ================= iso engine ================= */
+const iso=(x,y,z)=>[(x-y),(x+y)*0.5-z];
+const P=a=>a.map(p=>p[0].toFixed(1)+","+p[1].toFixed(1)).join(" ");
+function lightLeft(){return Math.cos(ctrl.light*Math.PI/180)>=0;}
+function outline(){const w=ctrl.stroke;if(MODE==="soft")return {s:"rgba(10,36,64,.55)",w:Math.max(0.4,w*0.4)};if(MODE==="neon")return {s:null,w:0};if(MODE==="toy")return {s:BP.deep,w:w+0.6};if(MODE==="paper")return {s:BP.deep,w:w+0.4};return {s:BP.deep,w:w};}
+function faceCols(base){const b=C(base);const L=lightLeft();
+ if(MODE==="neon")return {top:shade(b,-18),left:shade(b,-34),right:shade(b,-42),rim:shade(b,38)};
+ return {top:shade(b,16),left:shade(b,L?4:-16),right:shade(b,L?-20:-2),rim:shade(b,30)};}
+function box(x,y,z,w,d,h,base,extra){
+ const f=faceCols(base),o=outline();
+ const A=iso(x,y,z+h),B=iso(x+w,y,z+h),Cc=iso(x+w,y+d,z+h),D=iso(x,y+d,z+h);
+ const B0=iso(x+w,y,z),C0=iso(x+w,y+d,z),D0=iso(x,y+d,z);
+ const st=o.s?` stroke="${o.s}" stroke-width="${o.w}" stroke-linejoin="round"`:"";
+ let g=`<g ${extra||""}>`;
+ g+=`<polygon points="${P([D,Cc,C0,D0])}" fill="${f.left}"${st}/>`;
+ g+=`<polygon points="${P([B,Cc,C0,B0])}" fill="${f.right}"${st}/>`;
+ g+=`<polygon points="${P([A,B,Cc,D])}" fill="${f.top}"${st}/>`;
+ if(MODE==="neon")g+=`<polyline points="${P([A,B,Cc,D,A])}" fill="none" stroke="${f.rim}" stroke-width="1.2" filter="url(#glow)"/>`;
+ g+=`</g>`;return g;
+}
+function cyl(cx,cy,z,r,h,base,extra){
+ const b=C(base),f=faceCols(base),o=outline();
+ const T=iso(cx,cy,z+h),B=iso(cx,cy,z);
+ const rx=r*1.22,ry=r*0.6;
+ const st=o.s?` stroke="${o.s}" stroke-width="${o.w}"`:"";
+ const side=MODE==="toy"?f.left:lin("cy"+b.replace("#","")+Math.round(h),0,0,1,0,[[0,shade(b,lightLeft()?6:-14)],[0.45,shade(b,10)],[1,shade(b,-22)]]);
+ let g=`<g ${extra||""}>`;
+ g+=`<path d="M${T[0]-rx},${T[1]} L${B[0]-rx},${B[1]} A${rx},${ry} 0 0 0 ${B[0]+rx},${B[1]} L${T[0]+rx},${T[1]} A${rx},${ry} 0 0 1 ${T[0]-rx},${T[1]} Z" fill="${side}"${st}/>`;
+ g+=`<ellipse cx="${T[0]}" cy="${T[1]}" rx="${rx}" ry="${ry}" fill="${f.top}"${st}/>`;
+ if(MODE==="neon")g+=`<ellipse cx="${T[0]}" cy="${T[1]}" rx="${rx}" ry="${ry}" fill="none" stroke="${f.rim}" stroke-width="1.2" filter="url(#glow)"/>`;
+ g+=`</g>`;return g;
+}
+function sphere(cx,cy,z,r,base,extra){
+ const b=C(base);const T=iso(cx,cy,z);
+ const lx=Math.cos(ctrl.light*Math.PI/180)*r*0.42, ly=-Math.abs(Math.sin(ctrl.light*Math.PI/180))*r*0.42-r*0.25;
+ const hi=MODE==="toy"?shade(b,14):shade(b,30);
+ const fill=rad("sp"+b.replace("#","")+Math.round(r),0.5,0.5,0.75,0.5+lx/r/2,0.5+ly/r/2,[[0,hi],[0.55,b],[1,shade(b,-24)]]);
+ const o=outline();const st=o.s?` stroke="${o.s}" stroke-width="${o.w}"`:"";
+ let g=`<g ${extra||""}><circle cx="${T[0]}" cy="${T[1]}" r="${r}" fill="${fill}"${st}/>`;
+ if(MODE==="neon")g+=`<circle cx="${T[0]}" cy="${T[1]}" r="${r}" fill="none" stroke="${shade(b,40)}" stroke-width="1.2" filter="url(#glow)"/>`;
+ if(MODE==="soft")g+=`<ellipse cx="${T[0]+lx*0.7}" cy="${T[1]+ly*0.7}" rx="${r*0.28}" ry="${r*0.18}" fill="rgba(255,255,255,.5)"/>`;
+ g+=`</g>`;return g;
+}
+function shadow(cx,cy,rx,ry){
+ if(ctrl.shadow<=0)return "";
+ const ox=Math.cos(ctrl.light*Math.PI/180)*-6*ctrl.shadow, oy=4*ctrl.shadow;
+ if(MODE==="toy")return `<ellipse cx="${cx+ox*1.6}" cy="${cy+oy*1.6}" rx="${rx}" ry="${ry}" fill="rgba(6,20,38,${0.55*ctrl.shadow})"/>`;
+ const fill=rad("sh",0.5,0.5,0.5,0.5,0.5,[[0,`rgba(4,16,32,${0.5*ctrl.shadow})`],[1,"rgba(4,16,32,0)"]]);
+ return `<ellipse cx="${cx+ox}" cy="${cy+oy}" rx="${rx}" ry="${ry}" fill="${fill}" ${MODE==="soft"?'filter="url(#softsh)"':""}/>`;
+}
+function plate(x,y,text,w){
+ if(!ctrl.labels)return "";
+ return `<g transform="translate(${x},${y})"><polygon points="${-w/2},0 ${w/2},0 ${w/2-8},15 ${-w/2-8},15" fill="${BP.overlay}" stroke="${BP.line}" stroke-width="1"/>
+  <text x="-4" y="11" text-anchor="middle" font-size="11" fill="${BP.ink}" font-family="IBM Plex Mono,monospace">${text}</text></g>`;
+}
+function wrap(extra,inner){ /* treatment group filters */
+ if(MODE==="paper")return `<g filter="url(#papersh)" ${extra||""}>${inner}</g>`;
+ if(MODE==="neon")return `<g ${extra||""}>${inner}</g>`;
+ return `<g ${extra||""}>${inner}</g>`;
+}
+
+/* ================= figures (volumetric, colorful) ================= */
+function figure(cx,cy,key,scale,info){
+ const c=CAST[key];const s=scale;
+ let inner="";
+ inner+=shadow(0,4,34*s,14*s);
+ inner+=`<g transform="scale(${s})">`;
+ inner+=cyl(0,0,0,26,6,"#31465f");           /* pedestal */
+ inner+=box(-9,-6,6,7,7,12,"#22364e");        /* legs */
+ inner+=box(2,-6,6,7,7,12,"#22364e");
+ inner+=cyl(0,0,18,15,26,c.shirt);            /* torso */
+ /* arms */
+ if(c.pose==="type"){
+   inner+=cyl(-19,4,26,5,14,c.shirt); inner+=cyl(19,4,26,5,14,c.shirt);
+   inner+=sphere(-19,4,40,4.4,c.skin); inner+=sphere(19,4,40,4.4,c.skin);
+   inner+=box(-9,2,38,18,4,12,"#1d2b45");     /* phone slab */
+ }else if(c.pose==="up"){
+   inner+=cyl(-19,2,24,5,16,c.shirt); inner+=sphere(-19,2,40,4.4,c.skin);
+   inner+=cyl(19,-2,34,5,16,c.shirt); inner+=sphere(19,-2,50,4.6,c.skin);
+ }else{
+   inner+=cyl(-19,2,24,5,16,c.shirt); inner+=sphere(-19,2,40,4.4,c.skin);
+   inner+=cyl(19,2,24,5,16,c.shirt); inner+=sphere(19,2,40,4.4,c.skin);
+ }
+ inner+=sphere(0,0,56,12,c.skin);             /* head */
+ /* hair */
+ if(c.style==="ponytail"){inner+=sphere(11,-4,52,5,c.hair);inner+=sphere(13,-4,44,4,c.hair);}
+ else if(c.style==="bob"){inner+=sphere(-10,0,54,5,c.hair);inner+=sphere(10,0,54,5,c.hair);}
+ else if(c.style==="hood"){inner+=sphere(0,-1,60,13.5,c.hair);inner+=sphere(0,3,57,8.5,"#0b0c10");}
+ /* face */
+ if(c.style!=="hood"){
+   const H=iso(0,0,56);
+   inner+=`<circle cx="${H[0]-4}" cy="${H[1]+1}" r="1.5" fill="#1d1b18"/><circle cx="${H[0]+4}" cy="${H[1]+1}" r="1.5" fill="#1d1b18"/>`;
+   inner+=`<path d="M${H[0]-3.5},${H[1]+5} Q${H[0]},${H[1]+7.5} ${H[0]+3.5},${H[1]+5}" fill="none" stroke="#1d1b18" stroke-width="1.1"/>`;
+ }else{
+   const H=iso(0,3,57);
+   inner+=`<circle cx="${H[0]-3.5}" cy="${H[1]}" r="1.4" fill="${BP.red}"/><circle cx="${H[0]+3.5}" cy="${H[1]}" r="1.4" fill="${BP.red}"/>`;
+ }
+ /* hair dome cap (volumetric) */
+ if(c.style!=="hood"){
+   const H=iso(0,0,56);const r=12;const hb=C(c.hair);
+   const fill=rad("hair"+hb.replace("#",""),0.5,0.35,0.8,0.4,0.25,[[0,shade(hb,22)],[0.6,hb],[1,shade(hb,-18)]]);
+   const o=outline();const st=o.s?` stroke="${o.s}" stroke-width="${o.w}"`:"";
+   inner+=`<path d="M${H[0]-r},${H[1]-2} A${r},${r} 0 0 1 ${H[0]+r},${H[1]-2} Q${H[0]+r*0.5},${H[1]-6} ${H[0]},${H[1]-5} Q${H[0]-r*0.5},${H[1]-6} ${H[0]-r},${H[1]-2} Z" fill="${fill}"${st}/>`;
+ }
+ /* gear */
+ if(c.gear==="headphones"){
+   const H=iso(0,0,56);
+   inner+=`<path d="M${H[0]-13},${H[1]-2} A13,13 0 0 1 ${H[0]+13},${H[1]-2}" fill="none" stroke="${C("#ffc24b")}" stroke-width="3"/>`;
+   inner+=box(-16,-2,52,4,6,9,"#ffc24b"); inner+=box(12,-2,52,4,6,9,"#ffc24b");
+ }
+ inner+=`</g>`;
+ let g=wrap(`data-info="${info||key}" class="hit"`,inner);
+ g=`<g transform="translate(${cx},${cy})">${g}</g>`;
+ return g;
+}
+
+/* ================= props (volumetric, colorful) ================= */
+function propTower(cx,cy,s,info){
+ let inner="";inner+=shadow(0,4,30*s,12*s);inner+=`<g transform="scale(${s})">`;
+ inner+=cyl(0,0,0,20,5,"#31465f");
+ inner+=box(-4,-4,5,8,8,86,"#8fa8bf");
+ for(let i=0;i<5;i++){const z=10+i*16;const w=12-i*1.6;
+   inner+=`<line x1="${iso(-w,0,z)[0]}" y1="${iso(-w,0,z)[1]}" x2="${iso(w,0,z+16)[0]}" y2="${iso(w,0,z+16)[1]}" stroke="${C("#7fd4ff")}" stroke-width="1.4"/>`;
+   inner+=`<line x1="${iso(w,0,z)[0]}" y1="${iso(w,0,z)[1]}" x2="${iso(-w,0,z+16)[0]}" y2="${iso(-w,0,z+16)[1]}" stroke="${C("#7fd4ff")}" stroke-width="1.4"/>`;}
+ inner+=cyl(0,0,91,2.4,14,"#8fa8bf");
+ inner+=sphere(0,0,108,4,"#ff5d5d",`class="beacon"`);
+ for(let i=1;i<=3;i++){const T=iso(0,0,108);
+   inner+=`<path d="M${T[0]-6-i*6},${T[1]+4} A${6+i*6},${6+i*6} 0 0 1 ${T[0]-6-i*6},${T[1]-8}" fill="none" stroke="${C("#7fd4ff")}" stroke-width="1.4" opacity="${1-i*0.25}"/>`;
+   inner+=`<path d="M${T[0]+6+i*6},${T[1]+4} A${6+i*6},${6+i*6} 0 0 0 ${T[0]+6+i*6},${T[1]-8}" fill="none" stroke="${C("#7fd4ff")}" stroke-width="1.4" opacity="${1-i*0.25}"/>`;}
+ inner+=`</g>`;
+ return `<g transform="translate(${cx},${cy})">${wrap(`data-info="${info||"tower"}" class="hit"`,inner)}</g>`;
+}
+function propCarrier(cx,cy,s,info){
+ let inner="";inner+=shadow(0,6,40*s,16*s);inner+=`<g transform="scale(${s})">`;
+ inner+=box(-22,-16,0,44,32,34,"#d9c9a8");
+ inner+=box(-22,-16,34,44,32,6,"#b8602f");
+ inner+=box(-7,16,0,14,3,20,"#5a4531");
+ inner+=box(-16,-6,40,32,12,8,"#ffc24b");
+ inner+=`</g>`;
+ return `<g transform="translate(${cx},${cy})">${wrap(`data-info="${info||"carrier"}" class="hit"`,inner)}</g>`;
+}
+function propServer(cx,cy,s,info){
+ let inner="";inner+=shadow(0,6,30*s,13*s);inner+=`<g transform="scale(${s})">`;
+ inner+=box(-16,-12,0,32,24,66,"#1d2b45");
+ for(let i=0;i<6;i++){const z=8+i*10;
+   inner+=`<line x1="${iso(16,-12,z)[0]}" y1="${iso(16,-12,z)[1]}" x2="${iso(16,12,z)[0]}" y2="${iso(16,12,z)[1]}" stroke="${C("#3f6f9f")}" stroke-width="1"/>`;}
+ for(let i=0;i<6;i++){const z=12+i*10;const p=iso(-16,12,z);
+   inner+=`<circle cx="${p[0]+5}" cy="${p[1]}" r="2" fill="${i%2?C("#ffc24b"):C("#6bffc9")}" ${MODE==="neon"?'filter="url(#glow)"':""}><animate attributeName="opacity" values="1;.25;1" dur="${(0.8+i*0.23).toFixed(2)}s" repeatCount="indefinite"/></circle>`;}
+ inner+=`</g>`;
+ return `<g transform="translate(${cx},${cy})">${wrap(`data-info="${info||"server"}" class="hit"`,inner)}</g>`;
+}
+function propBank(cx,cy,s,info){
+ let inner="";inner+=shadow(0,8,52*s,20*s);inner+=`<g transform="scale(${s})">`;
+ inner+=box(-36,-26,0,72,52,6,"#e8dcc8");
+ inner+=box(-32,-22,6,64,44,4,"#d9c9a8");
+ for(let i=0;i<4;i++){inner+=cyl(-24+i*16,-14,10,4,30,"#f2e8d8");}
+ inner+=box(-32,-22,40,64,44,6,"#e8dcc8");
+ const f1=iso(-32,22,46),f2=iso(32,22,46),ap=iso(0,22,62);
+ const o=outline();const st=o.s?` stroke="${o.s}" stroke-width="${o.w}"`:"";
+ inner+=`<polygon points="${P([f1,f2,ap])}" fill="${C("#f2e8d8")}"${st}/>`;
+ const r1=iso(32,-22,46),r2=iso(32,22,46),ap2=iso(32,0,62);
+ inner+=`<polygon points="${P([r1,r2,ap2])}" fill="${C("#c9b896")}"${st}/>`;
+ inner+=`<line x1="${ap[0]}" y1="${ap[1]}" x2="${ap2[0]}" y2="${ap2[1]}" stroke="${o.s||BP.deep}" stroke-width="${o.w||1}"/>`;
+ inner+=sphere(0,22,52,4.5,"#ffc24b");
+ inner+=`</g>`;
+ return `<g transform="translate(${cx},${cy})">${wrap(`data-info="${info||"bank"}" class="hit"`,inner)}</g>`;
+}
+function propLock(cx,cy,s,info){
+ let inner="";inner+=shadow(0,4,26*s,11*s);inner+=`<g transform="scale(${s})">`;
+ inner+=`<path d="M-10,-32 L-10,-44 A10,10 0 0 1 10,-44 L10,-32" fill="none" stroke="${C("#8fa8bf")}" stroke-width="5"/>`;
+ inner+=box(-16,-12,0,32,24,30,"#f6cd82");
+ const kf=iso(0,12,16);
+ inner+=`<circle cx="${kf[0]}" cy="${kf[1]}" r="3.4" fill="${BP.deep}"/><rect x="${kf[0]-1.4}" y="${kf[1]}" width="2.8" height="7" fill="${BP.deep}"/>`;
+ inner+=`</g>`;
+ return `<g transform="translate(${cx},${cy})">${wrap(`data-info="${info||"lock"}" class="hit"`,inner)}</g>`;
+}
+function propEnvelope(cx,cy,s,info){
+ let inner="";inner+=shadow(0,4,30*s,12*s);inner+=`<g transform="scale(${s})">`;
+ inner+=box(-24,-16,0,48,32,4,"#f4ead8");
+ const a=iso(-24,-16,4),b=iso(24,-16,4),m=iso(0,0,4);
+ const o=outline();const st=o.s?` stroke="${o.s}" stroke-width="${o.w}"`:"";
+ inner+=`<polyline points="${P([a,m,b])}" fill="none" stroke="${o.s||BP.deep}" stroke-width="${o.w||1}"/>`;
+ inner+=sphere(0,0,6,6,"#c0392b");
+ inner+=`<path d="M-2.4,-1 v-2 a2.4,2.4 0 0 1 4.8,0 v2" transform="translate(${iso(0,0,6)[0]},${iso(0,0,6)[1]})" fill="none" stroke="${BP.ink}" stroke-width="1.2"/>`;
+ inner+=`</g>`;
+ return `<g transform="translate(${cx},${cy})">${wrap(`data-info="${info||"env"}" class="hit"`,inner)}</g>`;
+}
+function propKey(cx,cy,s,info){
+ let inner="";inner+=shadow(0,4,26*s,10*s);inner+=`<g transform="scale(${s}) rotate(-24)">`;
+ inner+=cyl(-16,0,0,8,5,"#f6cd82");
+ inner+=`<ellipse cx="${iso(-16,0,5)[0]}" cy="${iso(-16,0,5)[1]}" rx="4.4" ry="2.2" fill="${BP.deep}"/>`;
+ inner+=box(-8,-2,0,30,4,5,"#f6cd82");
+ inner+=box(14,2,0,4,7,5,"#f6cd82");
+ inner+=box(20,2,0,4,5,5,"#f6cd82");
+ inner+=`</g>`;
+ return `<g transform="translate(${cx},${cy})">${wrap(`data-info="${info||"key"}" class="hit"`,inner)}</g>`;
+}
+function propPot(cx,cy,s,liquid,info){
+ let inner="";inner+=shadow(0,4,22*s,9*s);inner+=`<g transform="scale(${s})">`;
+ inner+=cyl(0,0,0,14,26,"#dfe8f2");
+ inner+=cyl(0,0,14,12.4,12,liquid);
+ inner+=`<path d="M-14,-20 C-22,-16 -22,-8 -13,-5" fill="none" stroke="${C("#8fa8bf")}" stroke-width="2.4"/>`;
+ inner+=`</g>`;
+ return `<g transform="translate(${cx},${cy})">${wrap(`data-info="${info||"pot"}" class="hit"`,inner)}</g>`;
+}
+function propCloud(cx,cy,s,info){
+ let inner="";inner+=shadow(0,6,34*s,13*s);inner+=`<g transform="scale(${s})">`;
+ inner+=sphere(-14,0,10,13,"#dfe8f2");
+ inner+=sphere(6,0,16,15,"#eef4fb");
+ inner+=sphere(20,0,8,11,"#dfe8f2");
+ inner+=`</g>`;
+ return `<g transform="translate(${cx},${cy})">${wrap(`data-info="${info||"cloud"}" class="hit"`,inner)}</g>`;
+}
+
+/* ================= scene ================= */
+const NODEPOS={nicole:[150,330],tower:[330,270],carrier:[480,330],server:[640,360],bank:[840,300],bonnie:[480,170],jason:[880,470],cloud:[640,250]};
+function wirePath(a,b){const A=NODEPOS[a],B=NODEPOS[b];return `M${A[0]} ${A[1]-30} L${B[0]} ${B[1]-30}`;}
+function renderScene(){
+ DEFS={};
+ const svg=$("#scene");const z=ctrl.zoom,cx=500,cy=320;
+ const routes=[["nicole","tower"],["tower","carrier"],["carrier","server"],["server","bank"]];
+ let g=`<g id="sceneRoot" transform="translate(${cx+ctrl.panX},${cy+ctrl.panY}) scale(${z}) translate(${-cx},${-cy})">`;
+ if(ctrl.grid)g+=`<rect x="-200" y="-100" width="1400" height="900" fill="url(#isoGridP)" opacity=".3"/>`;
+ DEFS["isoGridP"]=`<pattern id="isoGridP" width="56" height="28" patternUnits="userSpaceOnUse"><path d="M0 14 L28 0 L56 14 L28 28 Z" fill="none" stroke="${BP.line}" stroke-width="1"/></pattern>`;
+ /* wires */
+ routes.forEach(([a,b],i)=>{
+   const d=wirePath(a,b);const active=(flowStep>=i+1&&flowStep<=i+2)||flowStep===0&&i===0;
+   g+=`<path d="${d}" fill="none" stroke="${active?C("#ffc24b"):BP.line}" stroke-width="${active?2.4:1.6}" stroke-dasharray="7 7" opacity="${active?1:.5}"><animate attributeName="stroke-dashoffset" from="28" to="0" dur="${(1.6/ctrl.speed).toFixed(2)}s" repeatCount="indefinite"/></path>`;
+ });
+ /* Bonnie tap */
+ g+=`<path d="M480 190 L480 300" fill="none" stroke="${C("#ff5d5d")}" stroke-width="1.6" stroke-dasharray="4 4" opacity=".8"/>`;
+ /* props & figures (painter order back-to-front) */
+ g+=propCloud(640,250,0.8,"cloud");
+ g+=propTower(330,270,1,"tower");
+ g+=figure(480,170,"bonnie",0.9,"bonnie");
+ g+=propBank(840,300,1,"bank");
+ g+=propCarrier(480,330,1,"carrier");
+ g+=propServer(640,360,1,"server");
+ g+=figure(150,330,"nicole",1,"nicole");
+ g+=figure(940,380,"barry",0.95,"barry");
+ if(ctrl.jason)g+=figure(880,470,"jason",0.95,"jason");
+ /* packet on current route */
+ const ri=Math.min(Math.max(flowStep-1,0),3);
+ const d=wirePath(routes[ri][0],routes[ri][1]);
+ const dur=(2.0/ctrl.speed).toFixed(2);
+ g+=`<g ${MODE==="neon"?'filter="url(#glow)"':""}><circle r="6" fill="${C("#f6cd82")}" stroke="${BP.deep}" stroke-width="1.4"><animateMotion dur="${dur}s" repeatCount="indefinite" path="${d}"/></circle></g>`;
+ /* highlight ring on flow subject */
+ const subj=["nicole","tower","carrier","server","bank","bonnie","jason"][flowStep];
+ if(subj&&NODEPOS[subj]){const [hx,hy]=NODEPOS[subj];
+   g+=`<ellipse cx="${hx}" cy="${hy+4}" rx="40" ry="17" fill="none" stroke="${C("#ffc24b")}" stroke-width="2" stroke-dasharray="5 5" opacity=".9"><animate attributeName="opacity" values=".9;.3;.9" dur="1.6s" repeatCount="indefinite"/></ellipse>`;}
+ /* plates */
+ g+=plate(150,352,"Nicole",64);
+ g+=plate(330,290,T("pTower"),60);
+ g+=plate(480,190+0,"Bonnie",60);
+ g+=plate(480,352,T("nCarrier"),60);
+ g+=plate(640,382,T("pServer"),60);
+ g+=plate(840,322,T("pBank"),52);
+ g+=plate(940,402,"Barry",56);
+ if(ctrl.jason)g+=plate(880,492,"Jason",56);
+ g+=`</g>`;
+ const bg=MODE==="neon"?BP.deep:MODE==="paper"?"#1a4a7a":BP.surface;
+ svg.innerHTML=`<rect width="1000" height="600" fill="${bg}"/>`+g;
+ flushDefs();
+ $("#modeTag").textContent=MODES.find(m=>m.id===MODE).name[LANG].toUpperCase();
+}
+function renderCast(){
+ const svg=$("#castShelf");const keys=["nicole","barry","bonnie","jason"];
+ let g="";
+ keys.forEach((k,i)=>{const x=125+i*250;
+   g+=figure(x,160,k,1.3,k);
+   g+=`<text x="${x}" y="208" text-anchor="middle" font-size="15" font-weight="600" fill="${BP.ink}" font-family="Oswald,sans-serif">${CAST[k].name}</text>`;
+   g+=`<text x="${x}" y="226" text-anchor="middle" font-size="11" fill="${BP.muted}" font-family="IBM Plex Mono,monospace">${T(CAST[k].role)}</text>`;
+   g+=`<rect x="${x-30}" y="234" width="60" height="5" fill="${C(CAST[k].shirt)}"/>`;
+ });
+ svg.innerHTML=`<rect width="1000" height="260" fill="${MODE==="neon"?BP.deep:BP.surface}"/>`+g;
+ flushDefs();
+}
+function renderProps(){
+ const svg=$("#propShelf");
+ const items=[["lock",p=>propLock(p,130,1.2,"lock"),"pLock"],["env",p=>propEnvelope(p,130,1.2,"env"),"pEnv"],["server",p=>propServer(p,150,1.05,"server"),"pServer"],["tower",p=>propTower(p,160,0.9,"tower"),"pTower"],["bank",p=>propBank(p,150,0.9,"bank"),"pBank"],["key",p=>propKey(p,120,1.3,"key"),"pKey"],["pot",p=>propPot(p,140,1.2,"#2A9D8F","pot"),"pPot"],["cloud",p=>propCloud(p,130,1.05,"cloud"),"pCloud"]];
+ let g="";
+ items.forEach(([id,fn,label],i)=>{const x=62+i*125;g+=fn(x);
+   g+=`<text x="${x}" y="212" text-anchor="middle" font-size="11" fill="${BP.muted}" font-family="IBM Plex Mono,monospace">${T(label)}</text>`;});
+ svg.innerHTML=`<rect width="1000" height="250" fill="${MODE==="neon"?BP.deep:BP.surface}"/>`+g;
+ flushDefs();
+}
+function renderLegend(){
+ const sw=(fill,extra)=>`<svg viewBox="0 0 20 16"><rect x="2" y="3" width="16" height="10" rx="2" fill="${fill}" stroke="${BP.deep}" stroke-width="1"/>${extra||""}</svg>`;
+ $("#legend").innerHTML=[
+  [C("#f4ead8"),"", "lgLetter"],
+  [C("#f6cd82"),`<circle cx="10" cy="8" r="2.6" fill="${C("#c0392b")}"/>`,"lgSealed"],
+  [C("#e07030"),"","lgMix"],
+  [C("#ffc24b"),`<circle cx="7" cy="8" r="2.4" fill="${BP.deep}"/>`,"lgKey"]
+ ].map(([f,e,k])=>`<span class="li">${sw(f,e)}${T(k)}</span>`).join("");
+}
+function renderFlow(){
+ const f=I18N.flow[flowStep];
+ $("#fCap").innerHTML=`<b>${flowStep+1}/${I18N.flow.length}</b>${f[LANG]||f.en}`;
+ $("#fDots").innerHTML=I18N.flow.map((_,i)=>`<i class="${i===flowStep?"on":""}"></i>`).join("");
+ $("#fPlayIcon").innerHTML=playing?'<path d="M4 3h3v10H4zM9 3h3v10H9z" fill="currentColor"/>':'<path d="M5 3 L12 8 L5 13 Z" fill="currentColor"/>';
+}
+function renderNotes(){const m=MODES.find(x=>x.id===MODE);$("#notes").innerHTML=`<b>${m.name[LANG]}</b> — ${m.note[LANG]}`;}
+function renderModes(){
+ const ICON={painted:'<path d="M8 2 L14 5.5 L8 9 L2 5.5 Z" fill="currentColor"/><path d="M2 5.5 L8 9 L8 14 L2 10.5 Z" fill="currentColor" opacity=".6"/><path d="M14 5.5 L8 9 L8 14 L14 10.5 Z" fill="currentColor" opacity=".35"/>',
+  soft:'<circle cx="8" cy="8" r="5.5" fill="currentColor" opacity=".85"/><ellipse cx="6" cy="6" rx="2" ry="1.3" fill="#fff" opacity=".7"/>',
+  toy:'<rect x="3" y="6" width="10" height="8" rx="3" fill="currentColor"/><circle cx="8" cy="5" r="3" fill="currentColor" opacity=".7"/>',
+  neon:'<circle cx="8" cy="8" r="3" fill="currentColor"/><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="1" opacity=".5"/>',
+  paper:'<path d="M3 11 L8 8 L13 11 L8 14 Z" fill="currentColor"/><path d="M3 8 L8 5 L13 8 L8 11 Z" fill="currentColor" opacity=".6"/><path d="M3 5 L8 2 L13 5 L8 8 Z" fill="currentColor" opacity=".35"/>'};
+ $("#modes").innerHTML=MODES.map(m=>`<button class="mode-btn" data-m="${m.id}" aria-pressed="${m.id===MODE}"><svg viewBox="0 0 16 16">${ICON[m.id]}</svg>${m.name[LANG]}</button>`).join("");
+ $("#modes").querySelectorAll("button").forEach(b=>b.onclick=()=>{MODE=b.dataset.m;document.documentElement.dataset.mode=MODE;renderAll();});
+}
+function renderLangs(){
+ $("#langs").innerHTML=LANGS.map(l=>`<button data-l="${l.id}" aria-pressed="${l.id===LANG}">${l.l}</button>`).join("");
+ $("#langs").querySelectorAll("button").forEach(b=>b.onclick=()=>{LANG=b.dataset.l;document.documentElement.lang=LANG;applyT();renderAll();});
+}
+function applyT(){document.querySelectorAll("[data-t]").forEach(el=>el.textContent=T(el.dataset.t));}
+function syncOutputs(){
+ $("#oLight").textContent=ctrl.light+"°";$("#oSat").textContent=ctrl.sat.toFixed(2);$("#oStroke").textContent=ctrl.stroke.toFixed(1);
+ $("#oShadow").textContent=ctrl.shadow.toFixed(2);$("#oZoom").textContent=ctrl.zoom.toFixed(2)+"x";$("#oSpeed").textContent=ctrl.speed.toFixed(1)+"x";
+}
+function renderAll(){renderModes();renderLegend();renderScene();renderCast();renderProps();renderFlow();renderNotes();syncOutputs();}
+
+/* ================= flow player ================= */
+function scheduleFlow(){clearTimeout(flowTimer);if(!playing)return;flowTimer=setTimeout(()=>{flowStep=(flowStep+1)%I18N.flow.length;renderScene();renderFlow();scheduleFlow();},3200/ctrl.speed);}
+$("#fPlay").onclick=()=>{playing=!playing;renderFlow();scheduleFlow();};
+$("#fNext").onclick=()=>{flowStep=(flowStep+1)%I18N.flow.length;renderScene();renderFlow();scheduleFlow();};
+$("#fPrev").onclick=()=>{flowStep=(flowStep-1+I18N.flow.length)%I18N.flow.length;renderScene();renderFlow();scheduleFlow();};
+
+/* ================= controls ================= */
+const bind=(id,key,parse,full)=>{const el=$("#"+id);el.addEventListener("input",()=>{ctrl[key]=parse(el.value);if(full){renderScene();renderCast();renderProps();}else{renderScene();}syncOutputs();if(key==="speed")scheduleFlow();});};
+bind("cLight","light",parseInt,true);bind("cSat","sat",parseFloat,true);bind("cStroke","stroke",parseFloat,true);bind("cShadow","shadow",parseFloat,true);bind("cZoom","zoom",parseFloat,false);bind("cSpeed","speed",parseFloat,false);
+const tgl=(id,key)=>{const el=$("#"+id);el.onclick=()=>{ctrl[key]=!ctrl[key];el.setAttribute("aria-pressed",ctrl[key]);renderScene();};};
+tgl("cGrid","grid");tgl("cLabels","labels");tgl("cJason","jason");
+$("#reset").onclick=()=>{Object.assign(ctrl,{light:35,sat:1.1,stroke:1.4,shadow:0.6,zoom:1,speed:1,grid:true,labels:true,jason:true,panX:0,panY:0});
+ $("#cLight").value=35;$("#cSat").value=1.1;$("#cStroke").value=1.4;$("#cShadow").value=0.6;$("#cZoom").value=1;$("#cSpeed").value=1;
+ ["cGrid","cLabels","cJason"].forEach(id=>$("#"+id).setAttribute("aria-pressed","true"));renderAll();scheduleFlow();toast(T("resetDone"));};
+$("#rand").onclick=()=>{ctrl.light=Math.floor(Math.random()*360);ctrl.sat=+(0.7+Math.random()*0.8).toFixed(2);ctrl.shadow=+(0.3+Math.random()*0.7).toFixed(2);
+ $("#cLight").value=ctrl.light;$("#cSat").value=ctrl.sat;$("#cShadow").value=ctrl.shadow;renderAll();toast(T("randDone"));};
+$("#export").onclick=()=>{const svg=$("#scene").cloneNode(true);svg.setAttribute("xmlns","http://www.w3.org/2000/svg");svg.setAttribute("width","1000");svg.setAttribute("height","600");
+ const defs=$("#gdefs").innerHTML;const wrapped=svg.outerHTML.replace("</svg>",defs+"</svg>");
+ const blob=new Blob([wrapped],{type:"image/svg+xml"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="wks-iso-"+MODE+".svg";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);toast(T("exported"));};
+
+/* ================= hover info ================= */
+const INFO={nicole:"infoNicole",barry:"infoBarry",bonnie:"infoBonnie",jason:"infoJason",tower:"infoTower",carrier:"infoCarrier",server:"infoServer",bank:"infoBank",
+ lock:"infoLock",env:"infoEnv",key:"infoKey",pot:"infoPot",cloud:"infoCloud"};
+const PROP_LABEL={tower:"pTower",carrier:"nCarrier",server:"pServer",bank:"pBank",lock:"pLock",env:"pEnv",key:"pKey",pot:"pPot",cloud:"pCloud"};
+const pop=$("#pop");
+document.addEventListener("pointerover",e=>{
+ const hit=e.target.closest&&e.target.closest("[data-info]");
+ if(!hit){pop.classList.remove("show");return;}
+ const k=hit.getAttribute("data-info");
+ const name=CAST[k]?CAST[k].name:T(PROP_LABEL[k]||k);
+ const desc=T(INFO[k]||k);
+ pop.innerHTML=`<b>${name}</b><span>${desc}</span>`;
+ pop.classList.add("show");
+ const r=hit.getBoundingClientRect();
+ pop.style.left=Math.min(window.innerWidth-280,Math.max(8,r.left+r.width/2-130))+"px";
+ pop.style.top=Math.max(8,r.top-70)+"px";
+});
+document.addEventListener("pointerout",e=>{if(e.target.closest&&e.target.closest("[data-info]"))pop.classList.remove("show");});
+
+/* ================= pan ================= */
+(function(){const svg=$("#scene");let dr=false,sx=0,sy=0,ox=0,oy=0;
+ const apply=()=>{const r=$("#sceneRoot");if(r)r.setAttribute("transform",`translate(${500+ctrl.panX},${320+ctrl.panY}) scale(${ctrl.zoom}) translate(-500,-320)`);};
+ svg.addEventListener("pointerdown",e=>{if(e.target.closest("[data-info]"))return;dr=true;sx=e.clientX;sy=e.clientY;ox=ctrl.panX;oy=ctrl.panY;svg.classList.add("panning");svg.setPointerCapture(e.pointerId);});
+ svg.addEventListener("pointermove",e=>{if(!dr)return;const rect=svg.getBoundingClientRect();const k=1000/rect.width;
+  ctrl.panX=Math.max(-400,Math.min(400,ox+(e.clientX-sx)*k));ctrl.panY=Math.max(-300,Math.min(300,oy+(e.clientY-sy)*k));apply();});
+ const up=()=>{dr=false;svg.classList.remove("panning");};
+ svg.addEventListener("pointerup",up);svg.addEventListener("pointercancel",up);})();
+
+let tt;function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("show");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("show"),2400);}
+/* boot */
+renderLangs();applyT();renderAll();scheduleFlow();
+</script>
+</body>
+</html>
